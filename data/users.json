@@ -21,5 +21,16 @@
     "passwordHash": "ddac662f1d60f59e294f36b848e4ced7a71685071c83551be702fc4f27c7184a210f8da4b6c5d78a4ae388e20a3290c51862d6a8f3a67c3f509c2588b31a9371",
     "salt": "d1280e63597c6b55c59260d3b4ca53b3",
     "createdAt": "2025-11-26T10:30:00.000Z"
+  },
+  {
+    "id": "user_1765337931332",
+    "nama": "Udin",
+    "kelas": 10,
+    "asal": "SMA 1 Bogor",
+    "minat": "Desain",
+    "email": "udin@gmail.com",
+    "passwordHash": "a003b04feea868c184158a47646e990c073de72e417f95ec84bf883dcd2d154b0d9736456f6b50605fd552975de691fcd450a96f1da21b8367b0a1e754806b12",
+    "salt": "f519646d457bb5a77ed531ad78fd1a20",
+    "createdAt": "2025-12-10T03:38:51.332Z"
   }
 ]

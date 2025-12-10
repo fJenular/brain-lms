@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, BookOpen, Clock, User, Target, Download, FileText, MessageCircle, CheckCircle2 } from "lucide-react";
+import { ChevronRight, BookOpen, Clock, User, Target, Download, FileText, MessageCircle, CheckCircle2, ArrowLeft } from "lucide-react";
 import { lessons } from "@/data/lessons";
 
 export default function MapelDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = params?.slug as string;
   const lesson = lessons[slug];
   const [activeStep, setActiveStep] = useState(1);
@@ -38,6 +39,19 @@ export default function MapelDetailPage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+      {/* BACK BUTTON */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold transition-colors"
+          >
+            <ArrowLeft size={20} />
+            Kembali ke Daftar Materi Kelas
+          </button>
+        </div>
+      </div>
+
       {/* HERO SECTION */}
       <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-12 px-6">
         <div className="max-w-7xl mx-auto">

@@ -39,7 +39,7 @@ export default function LoginPage() {
         // save current user (safe) and redirect
         setSuccess('Login berhasil. Mengalihkan...');
         localStorage.setItem('blms_current_user', JSON.stringify(data.user));
-        setTimeout(() => router.push('/'), 600);
+        setTimeout(() => router.push('/profile'), 600);
       } catch (err) {
         console.error(err);
         setError('Terjadi kesalahan saat menghubungi server.');

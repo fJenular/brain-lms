@@ -23,11 +23,15 @@ export default function Navbar() {
     { label: "Chat", href: "/chat" },
     { label: "Guru", href: "/guru" },
     { label: "Prestasi", href: "/prestasi" },
-    { label: "Lainnya", href: null, dropdown: [
-      { label: "Kalender", href: "/kalender" },
-      { label: "Pengaturan", href: "/pengaturan" },
-      { label: "Bantuan", href: "/bantuan" },
-    ]},
+    {
+      label: "Lainnya",
+      href: null,
+      dropdown: [
+        { label: "Pengaturan", href: "/pengaturan" },
+        { label: "Calculator", href: "/tools/calculator" },
+        { label: "Dictionary", href: "/tools/dictionary" },
+      ],
+    },
   ], []);
 
   useEffect(() => {
