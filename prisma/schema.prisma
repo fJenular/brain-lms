@@ -3,8 +3,14 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
 }
 
 model Kelas {
@@ -18,10 +24,11 @@ model Mapel {
   nama      String
   slug      String    @unique
   ilustrasi String?
-  kelasId   Int
-  kelas     Kelas     @relation(fields: [kelasId], references: [id])
+  kelasId   Int?
+  kelas     Kelas?    @relation(fields: [kelasId], references: [id])
   videos    Video[]
-  teachers  Teacher[]
+  teachers  MapelTeacher[]
+  assignments Assignment[]
 }
 
 model Video {
@@ -32,10 +39,59 @@ model Video {
   mapel   Mapel @relation(fields: [mapelId], references: [id])
 }
 
-model Teacher {
-  id      Int    @id @default(autoincrement())
-  nama    String
-  avatar  String?
-  mapelId Int
-  mapel   Mapel @relation(fields: [mapelId], references: [id])
+
+model User {
+  id           Int      @id @default(autoincrement())
+  externalId   String?  @unique
+  role         Role     @default(STUDENT)
+  nama         String
+  email        String?  @unique
+  passwordHash String?
+  salt         String?
+  kelas        String?
+  asal         String?
+  minat        String?
+  bio          String?
+  createdAt    DateTime @default(now())
+  // relations
+  assignments  Progress[]
+  teacherOf    MapelTeacher[]
+  assignmentsGiven Assignment[]
+}
+
+model MapelTeacher {
+  id       Int   @id @default(autoincrement())
+  mapelId  Int
+  teacherId Int
+  mapel    Mapel @relation(fields: [mapelId], references: [id])
+  teacher  User  @relation(fields: [teacherId], references: [id])
+}
+
+model Assignment {
+  id          String   @id
+  title       String
+  description String?
+  subjectId   Int
+  subject     Mapel    @relation(fields: [subjectId], references: [id])
+  teacherId   Int?
+  teacher     User?    @relation(fields: [teacherId], references: [id])
+  dueDate     DateTime?
+  submittedDate DateTime?
+  status      String
+  grade       Int?
+  feedback    String?
+  attachments Json?
+  progresses  Progress[]
+}
+
+model Progress {
+  id           Int        @id @default(autoincrement())
+  userId       Int
+  assignmentId String
+  status       String?
+  grade        Int?
+  submittedAt  DateTime?
+  feedback     String?
+  user         User       @relation(fields: [userId], references: [id])
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
 }

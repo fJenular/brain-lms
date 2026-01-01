@@ -27,7 +27,6 @@ export default function Navbar() {
       label: "Lainnya",
       href: null,
       dropdown: [
-        { label: "Pengaturan", href: "/pengaturan" },
         { label: "Calculator", href: "/tools/calculator" },
         { label: "Dictionary", href: "/tools/dictionary" },
       ],

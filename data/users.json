@@ -32,5 +32,16 @@
     "passwordHash": "a003b04feea868c184158a47646e990c073de72e417f95ec84bf883dcd2d154b0d9736456f6b50605fd552975de691fcd450a96f1da21b8367b0a1e754806b12",
     "salt": "f519646d457bb5a77ed531ad78fd1a20",
     "createdAt": "2025-12-10T03:38:51.332Z"
+  },
+  {
+    "id": "user_1767276052686",
+    "nama": "Jiwoo",
+    "kelas": 12,
+    "asal": "H2H",
+    "minat": "Desain",
+    "email": "jiwoo@gmail.com",
+    "passwordHash": "55ee8744769d1065d0608724f43591738e7ac6447e94e3f65ebeae519ce886c57a5bc6470a464bf4f5ad1a3a6dcf2dec09ab2a02646f31dd536546e0467e5dcc",
+    "salt": "3db8f9059dd1a11e772be419fe9ba205",
+    "createdAt": "2026-01-01T14:00:52.686Z"
   }
 ]
