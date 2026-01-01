@@ -4,7 +4,7 @@ import prisma from '../../lib/prisma';
 const createdEmails: string[] = [];
 
 test.describe('Auth API', () => {
-  const base = 'http://192.168.1.18:3000';
+  const base = process.env.BASE_URL || 'http://localhost:3000';
 
   test('registers a new user and logs in successfully', async ({ request }) => {
     const email = `testuser_${Date.now()}@example.com`;
