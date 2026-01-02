@@ -43,5 +43,17 @@
     "passwordHash": "55ee8744769d1065d0608724f43591738e7ac6447e94e3f65ebeae519ce886c57a5bc6470a464bf4f5ad1a3a6dcf2dec09ab2a02646f31dd536546e0467e5dcc",
     "salt": "3db8f9059dd1a11e772be419fe9ba205",
     "createdAt": "2026-01-01T14:00:52.686Z"
+  },
+  {
+    "id": "user_admin_manual",
+    "nama": "Administrator",
+    "kelas": 0,
+    "asal": "local",
+    "minat": "admin",
+    "email": "admin@brain.lms",
+    "role": "admin",
+    "passwordHash": "ba05b807e8cd4459e3fbcccb0a95bb4f7043bc651b15d9bd309e3ee01b3bded97e009961e4e1948204c3afedf21427a994bbc61ae4b72a0a0ef4dbc28b857038",
+    "salt": "24159ba999516a701b30a663cf257768",
+    "createdAt": "2026-01-02T07:47:46.930Z"
   }
 ]
