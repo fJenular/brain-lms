@@ -1,18 +1,25 @@
 /* eslint-disable */
 "use client";
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Toast from '../../components/ui/Toast';
+import * as HeadlessUI from '@headlessui/react';
+import { X } from 'lucide-react';
 
 type K = { id: string; name: string; grade?: string };
 
 export default function AdminKelas() {
   const [items, setItems] = useState<K[]>([]);
   const [loading, setLoading] = useState(true);
-  const [form, setForm] = useState({ name: '', grade: '' });
-  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState('');
+
+  const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [modalForm, setModalForm] = useState({ name: '', grade: '' });
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type?: 'success' | 'error' | 'info' } | null>(null);
 
   const fetchAll = async () => {
@@ -23,23 +30,31 @@ export default function AdminKelas() {
     setLoading(false);
   };
 
-  // eslint-disable-next-line
-  useEffect(() => { fetchAll(); }, []);
+  useEffect(() => { fetchAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((i) => (i.name || '').toLowerCase().includes(q) || (i.grade || '').toLowerCase().includes(q));
+  }, [items, filter]);
+
+  const openAdd = () => { setEditingId(null); setModalForm({ name: '', grade: '' }); setError(null); setOpen(true); };
+  const openEdit = (it: K) => { setEditingId(it.id); setModalForm({ name: it.name || '', grade: it.grade || '' }); setError(null); setOpen(true); };
+
+  const submitModal = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setError(null);
-    if (!form.name.trim()) { setError('Nama kelas diperlukan'); return; }
+    if (!modalForm.name.trim()) { setError('Nama kelas diperlukan'); return; }
     try {
       if (editingId) {
-        const res = await fetch('/api/admin/kelas', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editingId, ...form }) });
+        const res = await fetch('/api/admin/kelas', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editingId, ...modalForm }) });
         const j = await res.json().catch(() => ({}));
-        if (res.ok) { setEditingId(null); setForm({ name: '', grade: '' }); await fetchAll(); setToast({ message: 'Kelas berhasil diperbarui', type: 'success' }); }
+        if (res.ok) { setOpen(false); await fetchAll(); setToast({ message: 'Kelas berhasil diperbarui', type: 'success' }); }
         else { setToast({ message: j?.error || 'Gagal memperbarui kelas', type: 'error' }); }
       } else {
-        const res = await fetch('/api/admin/kelas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+        const res = await fetch('/api/admin/kelas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(modalForm) });
         const j = await res.json().catch(() => ({}));
-        if (res.ok) { setForm({ name: '', grade: '' }); await fetchAll(); setToast({ message: 'Kelas berhasil ditambahkan', type: 'success' }); }
+        if (res.ok) { setOpen(false); await fetchAll(); setToast({ message: 'Kelas berhasil ditambahkan', type: 'success' }); }
         else { setToast({ message: j?.error || 'Gagal menambahkan kelas', type: 'error' }); }
       }
     } catch (err) {
@@ -47,25 +62,18 @@ export default function AdminKelas() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Hapus kelas ini?')) return;
+  const confirmDelete = (id: string) => { setDeleteId(id); };
+  const doDelete = async () => {
+    if (!deleteId) return;
     try {
-      const res = await fetch('/api/admin/kelas', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const res = await fetch('/api/admin/kelas', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: deleteId }) });
       const j = await res.json().catch(() => ({}));
-      if (res.ok) { await fetchAll(); setToast({ message: 'Kelas dihapus', type: 'success' }); }
+      if (res.ok) { setDeleteId(null); await fetchAll(); setToast({ message: 'Kelas dihapus', type: 'success' }); }
       else { setToast({ message: j?.error || 'Gagal menghapus kelas', type: 'error' }); }
     } catch (err) {
       setToast({ message: 'Terjadi kesalahan jaringan', type: 'error' });
     }
   };
-
-  const startEdit = (item: K) => {
-    setEditingId(item.id);
-    setForm({ name: item.name || '', grade: item.grade || '' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const cancelEdit = () => { setEditingId(null); setForm({ name: '', grade: '' }); setError(null); };
 
   return (
     <main className="min-h-screen p-6 bg-slate-50">
@@ -75,37 +83,61 @@ export default function AdminKelas() {
             <Link href="/admin" className="text-sm text-blue-600">← Dashboard</Link>
             <h2 className="text-xl font-bold mt-2">Kelola Kelas</h2>
           </div>
-        </div>
-
-        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Nama Kelas" className="border p-2 rounded" />
-          <input value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} placeholder="Tingkat (contoh: X, XI)" className="border p-2 rounded" />
-          <div className="sm:col-span-3">
-            <div className="flex gap-2">
-              <button className="mt-2 px-4 py-2 bg-green-600 text-white rounded">{editingId ? 'Simpan Perubahan' : 'Tambah Kelas'}</button>
-              {editingId && <button type="button" onClick={cancelEdit} className="mt-2 px-4 py-2 bg-gray-300 text-slate-800 rounded">Batal</button>}
-            </div>
+          <div className="flex items-center gap-2">
+            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Cari nama atau tingkat..." className="border p-2 rounded" />
+            <button onClick={openAdd} className="px-4 py-2 bg-green-600 text-white rounded">Tambah Kelas</button>
           </div>
-        </form>
-
-        {error && <div className="text-red-600 text-sm mb-2">{error}</div>}
+        </div>
 
         {loading ? <div>Memuat...</div> : (
           <div className="space-y-2">
-            {items.map((s) => (
+            {filtered.map((s) => (
               <div key={s.id} className="flex items-center justify-between bg-white p-3 rounded shadow">
                 <div>
                   <div className="font-medium">{s.name}</div>
                   <div className="text-sm text-slate-500">{s.grade}</div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => startEdit(s)} className="px-3 py-1 bg-yellow-500 text-white rounded">Edit</button>
-                  <button onClick={() => handleDelete(s.id)} className="px-3 py-1 bg-red-600 text-white rounded">Hapus</button>
+                  <button onClick={() => openEdit(s)} className="px-3 py-1 bg-yellow-500 text-white rounded">Edit</button>
+                  <button onClick={() => confirmDelete(s.id)} className="px-3 py-1 bg-red-600 text-white rounded">Hapus</button>
                 </div>
               </div>
             ))}
           </div>
         )}
+
+        <HeadlessUI.Dialog open={open} onClose={() => setOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center">
+          <HeadlessUI.Dialog.Backdrop className="absolute inset-0 bg-black/40" />
+          <HeadlessUI.Dialog.Panel className="relative bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <HeadlessUI.Dialog.Title className="text-lg font-bold">{editingId ? 'Edit Kelas' : 'Tambah Kelas'}</HeadlessUI.Dialog.Title>
+              <button onClick={() => setOpen(false)} className="text-gray-500 hover:text-gray-700 rounded-full p-1"><X size={18} /></button>
+            </div>
+            <form onSubmit={submitModal} className="grid grid-cols-1 gap-3">
+              <input value={modalForm.name} onChange={(e) => setModalForm({ ...modalForm, name: e.target.value })} placeholder="Nama Kelas" className="border p-2 rounded" />
+              <input value={modalForm.grade} onChange={(e) => setModalForm({ ...modalForm, grade: e.target.value })} placeholder="Tingkat (contoh: X, XI)" className="border p-2 rounded" />
+              {error && <div className="text-red-600 text-sm">{error}</div>}
+              <div className="flex gap-2 justify-end">
+                <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 bg-gray-200 rounded">Batal</button>
+                <button className="px-4 py-2 bg-green-600 text-white rounded">{editingId ? 'Simpan' : 'Tambah'}</button>
+              </div>
+            </form>
+          </HeadlessUI.Dialog.Panel>
+        </HeadlessUI.Dialog>
+
+        <HeadlessUI.Dialog open={!!deleteId} onClose={() => setDeleteId(null)} className="fixed inset-0 z-50 flex items-center justify-center">
+          <HeadlessUI.Dialog.Backdrop className="absolute inset-0 bg-black/40" />
+          <HeadlessUI.Dialog.Panel className="relative bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
+            <div className="text-lg font-bold mb-4">Konfirmasi Hapus</div>
+            <div className="mb-4">Apakah Anda yakin ingin menghapus data ini?</div>
+            <div className="flex gap-2 justify-end">
+              <button onClick={() => setDeleteId(null)} className="px-4 py-2 bg-gray-200 rounded">Batal</button>
+              <button onClick={doDelete} className="px-4 py-2 bg-red-600 text-white rounded">Hapus</button>
+            </div>
+          </HeadlessUI.Dialog.Panel>
+        </HeadlessUI.Dialog>
+
+        {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       </div>
     </main>
   );

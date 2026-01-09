@@ -16,6 +16,7 @@ enum Role {
 model Kelas {
   id     Int     @id @default(autoincrement())
   nama   String
+  grade  String?
   mapels Mapel[]
 }
 

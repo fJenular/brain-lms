@@ -1,83 +1,70 @@
 import { NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import prisma from '../../../../lib/prisma';
 import { randomBytes, scryptSync } from 'crypto';
 
-const FILE = path.join(process.cwd(), 'data', 'siswa.json');
-
-type Siswa = { id: string; nama: string; kelas?: string; asal?: string; [k: string]: any };
-
-async function readAll(): Promise<Siswa[]> {
-  try {
-    const raw = await fs.readFile(FILE, 'utf-8');
-    return JSON.parse(raw) as Siswa[];
-  } catch (e) {
-    return [];
-  }
-}
-
-async function writeAll(items: Siswa[]) {
-  await fs.writeFile(FILE, JSON.stringify(items, null, 2), 'utf-8');
-}
-
 export async function GET() {
-  const items = await readAll();
+  const users = await prisma.user.findMany({ where: { role: 'STUDENT' } });
+  const items = users.map((u) => ({ id: String(u.id), nama: u.nama, kelas: u.kelas || null, asal: u.asal || null }));
   return NextResponse.json({ items });
 }
 
+function hashPassword(pw: string) {
+  const salt = randomBytes(16).toString('hex');
+  const hash = scryptSync(pw, salt, 64).toString('hex');
+  return { salt, hash };
+}
+
 export async function POST(req: Request) {
-  const body = await req.json();
-  const items = await readAll();
-  const id = String(Date.now());
-
-  // If password provided, derive hash+salt and store them instead of plain password
-  if (body?.password && typeof body.password === 'string' && body.password.length > 0) {
-    const salt = randomBytes(16).toString('hex');
-    const hash = scryptSync(body.password, salt, 64).toString('hex');
-    body.passwordHash = hash;
-    body.salt = salt;
+  try {
+    const body = await req.json();
+    if (!body?.nama) return NextResponse.json({ error: 'Missing nama' }, { status: 400 });
+    let data: any = { role: 'STUDENT', nama: body.nama, kelas: body.kelas || null, asal: body.asal || null, minat: body.minat || null };
+    if (body.password) {
+      const { salt, hash } = hashPassword(body.password);
+      data.passwordHash = hash;
+      data.salt = salt;
+    }
+    const rec = await prisma.user.create({ data });
+    return NextResponse.json({ item: { id: String(rec.id), nama: rec.nama, kelas: rec.kelas || null, asal: rec.asal || null } }, { status: 201 });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
   }
-  // remove plain password/confirmPassword if present
-  if (body.password) delete body.password;
-  if (body.confirmPassword) delete body.confirmPassword;
-
-  const newItem: Siswa = { id, ...body };
-  items.unshift(newItem);
-  await writeAll(items);
-  return NextResponse.json({ item: newItem }, { status: 201 });
 }
 
 export async function PUT(req: Request) {
-  const body = await req.json();
-  if (!body?.id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-  const items = await readAll();
-  const idx = items.findIndex((i) => i.id === body.id);
-  if (idx === -1) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  // If password provided on update, derive new hash+salt
-  if (body?.password && typeof body.password === 'string' && body.password.length > 0) {
-    const salt = randomBytes(16).toString('hex');
-    const hash = scryptSync(body.password, salt, 64).toString('hex');
-    body.passwordHash = hash;
-    body.salt = salt;
+  try {
+    const body = await req.json();
+    if (!body?.id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    const id = Number(body.id);
+    const exist = await prisma.user.findUnique({ where: { id } });
+    if (!exist) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    let data: any = { nama: body.nama ?? exist.nama, kelas: body.kelas ?? exist.kelas, asal: body.asal ?? exist.asal, minat: body.minat ?? exist.minat };
+    if (body.password) {
+      const { salt, hash } = hashPassword(body.password);
+      data.passwordHash = hash;
+      data.salt = salt;
+    }
+    const updated = await prisma.user.update({ where: { id }, data });
+    return NextResponse.json({ item: { id: String(updated.id), nama: updated.nama, kelas: updated.kelas || null, asal: updated.asal || null } });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
   }
-  if (body.password) delete body.password;
-  if (body.confirmPassword) delete body.confirmPassword;
-
-  items[idx] = { ...items[idx], ...body };
-  await writeAll(items);
-  return NextResponse.json({ item: items[idx] });
 }
 
 export async function DELETE(req: Request) {
   try {
     const body = await req.json();
-    const id = body?.id as string | undefined;
-    if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-    const items = await readAll();
-    const filtered = items.filter((i) => i.id !== id);
-    await writeAll(filtered);
+    const idStr = body?.id as string | undefined;
+    if (!idStr) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    const id = Number(idStr);
+    // remove associated progresses and other relations first if necessary
+    await prisma.progress.deleteMany({ where: { userId: id } });
+    await prisma.user.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: 'Bad request' }, { status: 400 });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Bad request' }, { status: 400 });
   }
 }

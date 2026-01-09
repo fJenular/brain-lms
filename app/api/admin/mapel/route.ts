@@ -1,60 +1,55 @@
 import { NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import prisma from '../../../../lib/prisma';
 
-const FILE = path.join(process.cwd(), 'data', 'mapel.json');
-
-type Mapel = { id: string; name: string; slug?: string; icon?: string; [k: string]: any };
-
-async function readAll(): Promise<Mapel[]> {
-  try {
-    const raw = await fs.readFile(FILE, 'utf-8');
-    return JSON.parse(raw) as Mapel[];
-  } catch (e) {
-    return [];
-  }
-}
-
-async function writeAll(items: Mapel[]) {
-  await fs.writeFile(FILE, JSON.stringify(items, null, 2), 'utf-8');
+function slugify(s: string) {
+  return s.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 }
 
 export async function GET() {
-  const items = await readAll();
+  const rows = await prisma.mapel.findMany();
+  const items = rows.map((r) => ({ id: String(r.id), name: r.nama, slug: r.slug, icon: r.ilustrasi || null }));
   return NextResponse.json({ items });
 }
 
 export async function POST(req: Request) {
-  const body = await req.json();
-  const items = await readAll();
-  const id = String(Date.now());
-  const newItem: Mapel = { id, ...body };
-  items.unshift(newItem);
-  await writeAll(items);
-  return NextResponse.json({ item: newItem }, { status: 201 });
+  try {
+    const body = await req.json();
+    if (!body?.name) return NextResponse.json({ error: 'Missing name' }, { status: 400 });
+    const slug = body.slug ? String(body.slug) : slugify(body.name);
+    const rec = await prisma.mapel.create({ data: { nama: body.name, slug, ilustrasi: body.icon || null } });
+    return NextResponse.json({ item: { id: String(rec.id), name: rec.nama, slug: rec.slug, icon: rec.ilustrasi || null } }, { status: 201 });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
+  }
 }
 
 export async function PUT(req: Request) {
-  const body = await req.json();
-  if (!body?.id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-  const items = await readAll();
-  const idx = items.findIndex((i) => i.id === body.id);
-  if (idx === -1) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  items[idx] = { ...items[idx], ...body };
-  await writeAll(items);
-  return NextResponse.json({ item: items[idx] });
+  try {
+    const body = await req.json();
+    if (!body?.id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    const id = Number(body.id);
+    const exist = await prisma.mapel.findUnique({ where: { id } });
+    if (!exist) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    const slug = body.slug ? String(body.slug) : slugify(body.name || exist.nama);
+    const updated = await prisma.mapel.update({ where: { id }, data: { nama: body.name ?? exist.nama, slug, ilustrasi: body.icon ?? exist.ilustrasi } });
+    return NextResponse.json({ item: { id: String(updated.id), name: updated.nama, slug: updated.slug, icon: updated.ilustrasi || null } });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
+  }
 }
 
 export async function DELETE(req: Request) {
   try {
     const body = await req.json();
-    const id = body?.id as string | undefined;
-    if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-    const items = await readAll();
-    const filtered = items.filter((i) => i.id !== id);
-    await writeAll(filtered);
+    const idStr = body?.id as string | undefined;
+    if (!idStr) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    const id = Number(idStr);
+    await prisma.mapel.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: 'Bad request' }, { status: 400 });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Bad request' }, { status: 400 });
   }
 }

@@ -6,6 +6,9 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import Image from "next/image";
+
+
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -103,10 +106,15 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto flex items-center justify-between px-8 py-3">
 
           {/* LOGO */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-yellow-400 rounded-md flex items-center justify-center text-white font-bold">
-              B
-            </div>
+          <Link href="/" className="flex items-center gap-2 flex-none">
+            <Image
+              src="/logo/logo.png"
+              alt="BRAIN Logo"
+              width={64}
+              height={64}
+              priority
+              className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 object-contain"
+            />
           </Link>
 
           {/* MENU */}

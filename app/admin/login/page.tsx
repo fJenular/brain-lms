@@ -24,7 +24,9 @@ export default function AdminLoginPage() {
       const data = await res.json();
       if (!res.ok) return setError(data?.error || 'Login gagal');
       const user = data.user;
-      if (!user || (user as any).role !== 'admin') {
+      // prisma stores role as enum 'ADMIN'/'TEACHER'/'STUDENT'.
+      // Accept admin regardless of case by normalizing to uppercase.
+      if (!user || String((user as any).role).toUpperCase() !== 'ADMIN') {
         return setError('Akun bukan admin');
       }
       localStorage.setItem('blms_admin', JSON.stringify(user));

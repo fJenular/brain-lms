@@ -87,11 +87,13 @@ async function main() {
       minat: u.minat || null,
       createdAt: u.createdAt ? new Date(u.createdAt) : undefined,
     };
-    // If email exists, upsert by email; otherwise use externalId unique constraint
+    // If email exists, upsert by email; otherwise upsert by externalId if present, else create
     let rec;
     try {
       if (email) {
         rec = await prisma.user.upsert({ where: { email }, update: createData, create: createData });
+      } else if (externalId) {
+        rec = await prisma.user.upsert({ where: { externalId }, update: createData, create: createData });
       } else {
         rec = await prisma.user.create({ data: createData });
       }
@@ -118,6 +120,8 @@ async function main() {
     try {
       if (email) {
         await prisma.user.upsert({ where: { email }, update: createData, create: createData });
+      } else if (externalId) {
+        await prisma.user.upsert({ where: { externalId }, update: createData, create: createData });
       } else {
         await prisma.user.create({ data: createData });
       }

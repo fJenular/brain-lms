@@ -19,6 +19,13 @@ test.describe('Auth API', () => {
       },
     });
 
+    // If server returns HTML (error page), include the body in the test error for easier debugging
+    const contentType = registerRes.headers()['content-type'] as string | undefined;
+    if (!contentType || !contentType.includes('application/json')) {
+      const text = await registerRes.text();
+      throw new Error(`Register endpoint returned non-JSON (status ${registerRes.status()}): ${text.slice(0,1000)}`);
+    }
+
     expect(registerRes.status()).toBe(201);
     const regBody = await registerRes.json();
     expect(regBody.user).toBeTruthy();
@@ -29,6 +36,13 @@ test.describe('Auth API', () => {
     const loginRes = await request.post(`${base}/api/auth/login`, {
       data: { email, password: 'Str0ngP@ssw0rd' },
     });
+
+    const loginContentType = loginRes.headers()['content-type'] as string | undefined;
+    if (!loginContentType || !loginContentType.includes('application/json')) {
+      const text = await loginRes.text();
+      throw new Error(`Login endpoint returned non-JSON (status ${loginRes.status()}): ${text.slice(0,1000)}`);
+    }
+
     expect(loginRes.status()).toBe(200);
     const loginBody = await loginRes.json();
     expect(loginBody.user).toBeTruthy();
@@ -51,6 +65,12 @@ test.describe('Auth API', () => {
         password: 'CorrectHorseBattery',
       },
     });
+
+    const regCT = registerRes.headers()['content-type'] as string | undefined;
+    if (!regCT || !regCT.includes('application/json')) {
+      const text = await registerRes.text();
+      throw new Error(`Register endpoint returned non-JSON (status ${registerRes.status()}): ${text.slice(0,1000)}`);
+    }
     expect(registerRes.status()).toBe(201);
     createdEmails.push(email);
 
@@ -58,6 +78,11 @@ test.describe('Auth API', () => {
     const badLogin = await request.post(`${base}/api/auth/login`, {
       data: { email, password: 'wrong-password' },
     });
+    const badCT = badLogin.headers()['content-type'] as string | undefined;
+    if (!badCT || !badCT.includes('application/json')) {
+      const text = await badLogin.text();
+      throw new Error(`Login endpoint returned non-JSON (status ${badLogin.status()}): ${text.slice(0,1000)}`);
+    }
     expect(badLogin.status()).toBe(401);
     const body = await badLogin.json();
     expect(body.error).toBeTruthy();

@@ -52,8 +52,8 @@
     "minat": "admin",
     "email": "admin@brain.lms",
     "role": "admin",
-    "passwordHash": "ba05b807e8cd4459e3fbcccb0a95bb4f7043bc651b15d9bd309e3ee01b3bded97e009961e4e1948204c3afedf21427a994bbc61ae4b72a0a0ef4dbc28b857038",
-    "salt": "24159ba999516a701b30a663cf257768",
+    "passwordHash": "347ced8cac62fd2cc139f5aa87c76e5d09fb83a2a815f52620033757785b95490a4d0199104dfa658fb04fb0dbf37dac45fa40f775161b1509015990ba622714",
+    "salt": "1269fb4a4451cc79821c74f6d9f94caf",
     "createdAt": "2026-01-02T07:47:46.930Z"
   }
 ]

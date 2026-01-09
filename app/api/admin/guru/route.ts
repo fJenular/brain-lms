@@ -1,60 +1,74 @@
 import { NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import prisma from '../../../../lib/prisma';
 
-const FILE = path.join(process.cwd(), 'data', 'guru.json');
-
-type Guru = { id: string; nama: string; mapel?: string; bio?: string; [k: string]: any };
-
-async function readAll(): Promise<Guru[]> {
-  try {
-    const raw = await fs.readFile(FILE, 'utf-8');
-    return JSON.parse(raw) as Guru[];
-  } catch (e) {
-    return [];
-  }
-}
-
-async function writeAll(items: Guru[]) {
-  await fs.writeFile(FILE, JSON.stringify(items, null, 2), 'utf-8');
+function slugify(s: string) {
+  return s.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 }
 
 export async function GET() {
-  const items = await readAll();
+  const users = await prisma.user.findMany({ where: { role: 'TEACHER' }, include: { teacherOf: { include: { mapel: true } } } });
+  const items = users.map((u) => ({ id: String(u.id), nama: u.nama, bio: u.bio || null, mapel: (u.teacherOf || []).map((t) => t.mapel.nama).join(', ') || null }));
   return NextResponse.json({ items });
 }
 
 export async function POST(req: Request) {
-  const body = await req.json();
-  const items = await readAll();
-  const id = String(Date.now());
-  const newItem: Guru = { id, ...body };
-  items.unshift(newItem);
-  await writeAll(items);
-  return NextResponse.json({ item: newItem }, { status: 201 });
+  try {
+    const body = await req.json();
+    if (!body?.nama) return NextResponse.json({ error: 'Missing nama' }, { status: 400 });
+    const user = await prisma.user.create({ data: { nama: body.nama, bio: body.bio || null, role: 'TEACHER' } });
+    if (body.mapel) {
+      const slug = slugify(body.mapel);
+      const m = await prisma.mapel.upsert({ where: { slug }, update: { nama: body.mapel }, create: { nama: body.mapel, slug } });
+      await prisma.mapelTeacher.create({ data: { mapelId: m.id, teacherId: user.id } });
+    }
+    const item = { id: String(user.id), nama: user.nama, bio: user.bio || null, mapel: body.mapel || null };
+    return NextResponse.json({ item }, { status: 201 });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
+  }
 }
 
 export async function PUT(req: Request) {
-  const body = await req.json();
-  if (!body?.id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-  const items = await readAll();
-  const idx = items.findIndex((i) => i.id === body.id);
-  if (idx === -1) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  items[idx] = { ...items[idx], ...body };
-  await writeAll(items);
-  return NextResponse.json({ item: items[idx] });
+  try {
+    const body = await req.json();
+    if (!body?.id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    const id = Number(body.id);
+    const exist = await prisma.user.findUnique({ where: { id } });
+    if (!exist) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+    await prisma.user.update({ where: { id }, data: { nama: body.nama || exist.nama, bio: body.bio ?? exist.bio } });
+
+    if (body.mapel !== undefined) {
+      // remove existing mapel links
+      await prisma.mapelTeacher.deleteMany({ where: { teacherId: id } });
+      if (body.mapel) {
+        const slug = slugify(body.mapel);
+        const m = await prisma.mapel.upsert({ where: { slug }, update: { nama: body.mapel }, create: { nama: body.mapel, slug } });
+        await prisma.mapelTeacher.create({ data: { mapelId: m.id, teacherId: id } });
+      }
+    }
+
+    const u = await prisma.user.findUnique({ where: { id }, include: { teacherOf: { include: { mapel: true } } } });
+    const item = { id: String(u!.id), nama: u!.nama, bio: u!.bio || null, mapel: (u!.teacherOf || []).map((t) => t.mapel.nama).join(', ') || null };
+    return NextResponse.json({ item });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
+  }
 }
 
 export async function DELETE(req: Request) {
   try {
     const body = await req.json();
-    const id = body?.id as string | undefined;
-    if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-    const items = await readAll();
-    const filtered = items.filter((i) => i.id !== id);
-    await writeAll(filtered);
+    const idStr = body?.id as string | undefined;
+    if (!idStr) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    const id = Number(idStr);
+    await prisma.mapelTeacher.deleteMany({ where: { teacherId: id } });
+    await prisma.user.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: 'Bad request' }, { status: 400 });
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json({ error: err?.message || 'Bad request' }, { status: 400 });
   }
 }

@@ -1,0 +1,80 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [active]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - navigation [ref=e7]:
+            - button "previous" [disabled] [ref=e8]:
+              - img "previous" [ref=e9]
+            - generic [ref=e11]:
+              - generic [ref=e12]: 1/
+              - text: "1"
+            - button "next" [disabled] [ref=e13]:
+              - img "next" [ref=e14]
+          - img
+        - generic [ref=e16]:
+          - generic [ref=e17]:
+            - img [ref=e18]
+            - generic "Latest available version is detected (16.1.1)." [ref=e20]: Next.js 16.1.1
+            - generic [ref=e21]: Turbopack
+          - img
+      - dialog "Runtime Error" [ref=e23]:
+        - generic [ref=e26]:
+          - generic [ref=e27]:
+            - generic [ref=e28]:
+              - generic [ref=e30]: Runtime Error
+              - generic [ref=e31]:
+                - button "Copy Error Info" [ref=e32] [cursor=pointer]:
+                  - img [ref=e33]
+                - button "No related documentation found" [disabled] [ref=e35]:
+                  - img [ref=e36]
+                - button "Attach Node.js inspector" [ref=e38] [cursor=pointer]:
+                  - img [ref=e39]
+            - generic [ref=e48]: "Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports. Check the render method of `AdminMapel`."
+          - generic [ref=e49]:
+            - generic [ref=e50]:
+              - paragraph [ref=e52]:
+                - img [ref=e54]
+                - generic [ref=e57]: app/admin/mapel/page.tsx (109:11) @ AdminMapel
+                - button "Open in editor" [ref=e58] [cursor=pointer]:
+                  - img [ref=e60]
+              - generic [ref=e63]:
+                - generic [ref=e64]: 107 |
+                - generic [ref=e65]: "108 | <HeadlessUI.Dialog open={open} onClose={() => setOpen(false)} className=\"fixed inset-0 z-50 flex items-center justify-center\">"
+                - generic [ref=e66]: "> 109 | <HeadlessUI.Dialog.Overlay className=\"absolute inset-0 bg-black/40\" />"
+                - generic [ref=e67]: "| ^"
+                - generic [ref=e68]: 110 | <HeadlessUI.Dialog.Panel className="relative bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
+                - generic [ref=e69]: 111 | <div className="flex items-center justify-between mb-4">
+                - generic [ref=e70]: "112 | <HeadlessUI.Dialog.Title className=\"text-lg font-bold\">{editingId ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran'}</HeadlessUI.Dialog.Title>"
+            - generic [ref=e71]:
+              - generic [ref=e72]:
+                - paragraph [ref=e73]:
+                  - text: Call Stack
+                  - generic [ref=e74]: "19"
+                - button "Show 18 ignore-listed frame(s)" [ref=e75] [cursor=pointer]:
+                  - text: Show 18 ignore-listed frame(s)
+                  - img [ref=e76]
+              - generic [ref=e78]:
+                - generic [ref=e79]:
+                  - text: AdminMapel
+                  - button "Open AdminMapel in editor" [ref=e80] [cursor=pointer]:
+                    - img [ref=e81]
+                - text: app/admin/mapel/page.tsx (109:11)
+        - generic [ref=e83]: "1"
+        - generic [ref=e84]: "2"
+    - generic [ref=e89] [cursor=pointer]:
+      - button "Open Next.js Dev Tools" [ref=e90]:
+        - img [ref=e91]
+      - generic [ref=e94]:
+        - button "Open issues overlay" [ref=e95]:
+          - generic [ref=e96]:
+            - generic [ref=e97]: "0"
+            - generic [ref=e98]: "1"
+          - generic [ref=e99]: Issue
+        - button "Collapse issues badge" [ref=e100]:
+          - img [ref=e101]
+  - 'heading "Application error: a client-side exception has occurred while loading localhost (see the browser console for more information)." [level=2] [ref=e105]'
+```
