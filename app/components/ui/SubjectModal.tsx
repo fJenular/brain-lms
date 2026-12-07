@@ -1,5 +1,5 @@
 "use client";
-import * as HeadlessUI from "@headlessui/react";
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import Link from "next/link";
 import React, { useRef } from "react";
 import Image from "next/image";
@@ -21,12 +21,12 @@ export default function SubjectModal({ open, onClose, subjects }: SubjectModalPr
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   return (
-    <HeadlessUI.Dialog initialFocus={closeButtonRef} open={open} onClose={onClose} className="fixed inset-0 z-50 flex items-center justify-center">
-      <HeadlessUI.Dialog.Backdrop className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+    <Dialog initialFocus={closeButtonRef} open={open} onClose={onClose} className="fixed inset-0 z-50 flex items-center justify-center">
+      <DialogBackdrop className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
 
-      <HeadlessUI.Dialog.Panel className="relative bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
+      <DialogPanel className="relative bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
         <div className="flex items-center justify-between mb-4">
-          <HeadlessUI.Dialog.Title className="text-xl font-bold text-center flex-1">Semua Pelajaran</HeadlessUI.Dialog.Title>
+          <DialogTitle className="text-xl font-bold text-center flex-1">Semua Pelajaran</DialogTitle>
           <button
             ref={closeButtonRef}
             onClick={onClose}
@@ -59,7 +59,7 @@ export default function SubjectModal({ open, onClose, subjects }: SubjectModalPr
             Tutup
           </button>
         </div>
-      </HeadlessUI.Dialog.Panel>
-    </HeadlessUI.Dialog>
+      </DialogPanel>
+    </Dialog>
   );
 }

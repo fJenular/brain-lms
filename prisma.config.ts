@@ -1,5 +1,13 @@
-import 'dotenv/config';
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
+
+try {
+  // Load local .env when available; in Vercel/CI env vars are injected directly
+  // and dotenv is not listed in package.json for strict pnpm installs.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require("dotenv/config");
+} catch {
+  // Ignore when dotenv is unavailable
+}
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -8,7 +16,7 @@ export default defineConfig({
   },
   engine: "classic",
   datasource: {
-    url: env("DATABASE_URL"),
-    directUrl: env("DIRECT_URL"),
+    url: process.env.DATABASE_URL ?? "",
+    ...(process.env.DIRECT_URL ? { directUrl: process.env.DIRECT_URL } : {}),
   },
 });

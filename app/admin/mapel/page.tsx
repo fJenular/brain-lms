@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Toast from '../../components/ui/Toast';
-import * as HeadlessUI from '@headlessui/react';
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { X } from 'lucide-react';
 
 type M = { id: string; name: string; slug?: string; icon?: string };
@@ -105,11 +105,11 @@ export default function AdminMapel() {
           </div>
         )}
 
-        <HeadlessUI.Dialog open={open} onClose={() => setOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center">
-          <HeadlessUI.Dialog.Backdrop className="absolute inset-0 bg-black/40" />
-          <HeadlessUI.Dialog.Panel className="relative bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
+        <Dialog open={open} onClose={() => setOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center">
+          <DialogBackdrop className="absolute inset-0 bg-black/40" />
+          <DialogPanel className="relative bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <HeadlessUI.Dialog.Title className="text-lg font-bold">{editingId ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran'}</HeadlessUI.Dialog.Title>
+              <DialogTitle className="text-lg font-bold">{editingId ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran'}</DialogTitle>
               <button onClick={() => setOpen(false)} className="text-gray-500 hover:text-gray-700 rounded-full p-1"><X size={18} /></button>
             </div>
             <form onSubmit={submitModal} className="grid grid-cols-1 gap-3">
@@ -122,20 +122,20 @@ export default function AdminMapel() {
                 <button className="px-4 py-2 bg-green-600 text-white rounded">{editingId ? 'Simpan' : 'Tambah'}</button>
               </div>
             </form>
-          </HeadlessUI.Dialog.Panel>
-        </HeadlessUI.Dialog>
+          </DialogPanel>
+        </Dialog>
 
-        <HeadlessUI.Dialog open={!!deleteId} onClose={() => setDeleteId(null)} className="fixed inset-0 z-50 flex items-center justify-center">
-          <HeadlessUI.Dialog.Backdrop className="absolute inset-0 bg-black/40" />
-          <HeadlessUI.Dialog.Panel className="relative bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+        <Dialog open={!!deleteId} onClose={() => setDeleteId(null)} className="fixed inset-0 z-50 flex items-center justify-center">
+          <DialogBackdrop className="absolute inset-0 bg-black/40" />
+          <DialogPanel className="relative bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
             <div className="text-lg font-bold mb-4">Konfirmasi Hapus</div>
             <div className="mb-4">Apakah Anda yakin ingin menghapus data ini?</div>
             <div className="flex gap-2 justify-end">
               <button onClick={() => setDeleteId(null)} className="px-4 py-2 bg-gray-200 rounded">Batal</button>
               <button onClick={doDelete} className="px-4 py-2 bg-red-600 text-white rounded">Hapus</button>
             </div>
-          </HeadlessUI.Dialog.Panel>
-        </HeadlessUI.Dialog>
+          </DialogPanel>
+        </Dialog>
 
         {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       </div>

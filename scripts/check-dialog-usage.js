@@ -2,9 +2,9 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const patterns = [/\bDialogBackdrop\b/g, /\bDialogPanel\b/g, /\bDialogTitle\b/g];
+const patterns = [/\bDialog\.Overlay\b/g, /\bDialog\.Backdrop\b/g, /\bDialog\.Panel\b/g, /\bDialog\.Title\b/g];
 const exts = ['.ts', '.tsx', '.js', '.jsx'];
-const ignoreDirs = ['node_modules', '.next', 'out', 'dist'];
+const ignoreDirs = ['node_modules', '.next', 'out', 'dist', 'scripts'];
 
 function walk(dir) {
   const list = [];
@@ -40,7 +40,7 @@ for (const file of files) {
 }
 
 if (found > 0) {
-  console.error(`\nFound ${found} occurrences of deprecated HeadlessUI Dialog usage. Please use Dialog.Overlay / Dialog.Panel / Dialog.Title instead.`);
+  console.error(`\nFound ${found} occurrences of deprecated/invalid HeadlessUI Dialog usage. Please use DialogBackdrop / DialogPanel / DialogTitle instead.`);
   process.exit(2);
 } else {
   console.log('OK: No deprecated Dialog usage found.');
